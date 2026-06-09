@@ -19,3 +19,5 @@ ExecutivePresentation_*.html
 # OS / editor cruft
 Thumbs.db
 .DS_Store
+
+HANDOFF.md
