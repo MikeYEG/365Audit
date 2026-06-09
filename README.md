@@ -1,6 +1,25 @@
 # 365Audit
 
-`Invoke-M365EnvironmentAudit.ps1` is a read-only administrative reporting script for a Microsoft 365 tenant. It connects with least-privilege, read-scoped APIs, enumerates tenant configuration and posture, and writes an Excel workbook plus a set of audience-targeted HTML briefs. It changes nothing in the tenant — every call is a `Get-*` / `.Read.All` operation, and missing scopes cause a section to be skipped and recorded rather than failing.
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE?logo=powershell&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows-blue)
+![License](https://img.shields.io/badge/license-BSL%201.1-green)
+![Read-Only](https://img.shields.io/badge/tenant%20impact-read--only-brightgreen)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blueviolet)
+
+`Invoke-M365EnvironmentAudit.ps1` is a read-only administrative reporting script for a Microsoft 365 tenant. It connects with least-privilege, read-scoped APIs, enumerates tenant configuration and posture, and writes an Excel workbook plus a set of audience-targeted HTML briefs. It changes nothing in the tenant — every call is a `Get-*` / `.Read.All` operation, and a missing scope causes a section to be skipped and recorded rather than failing the run.
+
+## Table of contents
+
+- [What it produces](#what-it-produces)
+- [How it stays read-only](#how-it-stays-read-only)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Parameters](#parameters)
+- [Required permissions](#required-permissions)
+- [Disclaimer](#disclaimer)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## What it produces
 
@@ -14,6 +33,13 @@ The script writes the following files to the output folder:
 - `BoardBrief_<tenant>_<date>.html` — single-page board brief
 - `ExecutivePresentation_<tenant>_<date>.html` — slide deck (print to PDF)
 
+## How it stays read-only
+
+- Uses Microsoft Graph scopes that end in `.Read.All` only.
+- Never calls a `New-` / `Set-` / `Remove-` / `Update-` / `Add-` cmdlet against the tenant.
+- Exchange Online and SharePoint Online connections use `Get-*` cmdlets exclusively.
+- If a least-privilege scope is missing, the relevant section is skipped and recorded in the workbook's `DataGaps` tab instead of failing.
+
 ## Prerequisites
 
 - Windows PowerShell 5.1 or PowerShell 7+
@@ -22,10 +48,19 @@ The script writes the following files to the output folder:
   - **ExchangeOnlineManagement** — for `-IncludeExchange` and `-IncludePurview`
   - **Microsoft.Online.SharePoint.PowerShell** — for `-IncludeSharePoint`
 
-Install the core modules:
+## Installation
 
 ```powershell
+# Install the core modules (current user scope)
 Install-Module Microsoft.Graph, ImportExcel -Scope CurrentUser
+
+# Optional modules, only if you use the matching switches
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+Install-Module Microsoft.Online.SharePoint.PowerShell -Scope CurrentUser
+
+# Clone the repo
+git clone https://github.com/MikeYeg/365Audit.git
+cd 365Audit
 ```
 
 ## Usage
@@ -58,6 +93,18 @@ You will be prompted to sign in for each service the run touches. Use an account
 | `-ThrottleLimit` | Max concurrent operations when `-Parallel` is set. Default `8`. |
 | `-CompareToPrior` | Path to a prior workbook to produce a diff against the current run. |
 
+## Required permissions
+
+The signing-in account needs read access to the areas you enable. Typical least-privilege roles include Global Reader for Graph-based sections, View-Only or equivalent reader roles in Exchange Online and the Security & Compliance Center, and SharePoint Administrator (read use) for the SharePoint inventory. The script requests Graph scopes ending in `.Read.All` only and will record any scope it could not obtain in the workbook's `DataGaps` tab.
+
+## Disclaimer
+
+This script is provided as-is, without warranty of any kind. Although it is designed to be strictly read-only, you are responsible for reviewing it and running it in line with your organization's policies. Always review code before running it against a production tenant. The output may contain sensitive tenant information — store and share the generated files accordingly.
+
+## Contributing
+
+Issues and pull requests are welcome. For non-trivial changes, please open an issue first to discuss the proposed change. When contributing, preserve the read-only design — no cmdlet that modifies tenant state should be introduced.
+
 ## License
 
-Business Source License 1.1 (BSL 1.1). See the `LICENSE` file for terms.
+Business Source License 1.1 (BSL 1.1). The licensed work converts to Apache License 2.0 on the Change Date (2030-06-09). See the [`LICENSE`](LICENSE) file for full terms.
