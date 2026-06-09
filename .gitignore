@@ -1,0 +1,21 @@
+# Generated audit output
+M365Audit_*.xlsx
+ExecutiveSummary_*.html
+AIReadinessSummary_*.html
+CostOptimization_*.html
+SecurityOpsBrief_*.html
+BoardBrief_*.html
+ExecutivePresentation_*.html
+*.xlsx
+*.html
+
+# Logs
+*.log
+
+# Local session folders
+.bg-shell/
+.gsd/
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
